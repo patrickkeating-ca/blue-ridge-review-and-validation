@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Ridge - Automated Validation</title>
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Blue Ridge</h1>
+            <p class="tagline">Automated Review and Validation Tool</p>
+        </header>
+
+        <main class="main-content">
+            <section class="form-section">
+                <h2>Submit for Validation</h2>
+                <p class="instruction">Complete the form below and click "Validate" to check against writing standards.</p>
+
+                <form id="validation-form" class="validation-form">
+                    <div class="form-group">
+                        <label for="document-title">Document Title *</label>
+                        <input
+                            type="text"
+                            id="document-title"
+                            name="title"
+                            required
+                            placeholder="Enter document title"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="author">Author/Submitter *</label>
+                        <input
+                            type="text"
+                            id="author"
+                            name="author"
+                            required
+                            placeholder="Your name"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="summary">Summary *</label>
+                        <p class="field-help">Provide a clear, concise overview (250-500 characters)</p>
+                        <textarea
+                            id="summary"
+                            name="summary"
+                            rows="4"
+                            required
+                            placeholder="Enter summary..."
+                            maxlength="500"
+                        ></textarea>
+                        <div class="character-count">
+                            <span id="summary-count">0</span> / 500 characters
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="details">Details *</label>
+                        <p class="field-help">Provide comprehensive information (500-2000 characters)</p>
+                        <textarea
+                            id="details"
+                            name="details"
+                            rows="8"
+                            required
+                            placeholder="Enter detailed information..."
+                            maxlength="2000"
+                        ></textarea>
+                        <div class="character-count">
+                            <span id="details-count">0</span> / 2000 characters
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="justification">Justification *</label>
+                        <p class="field-help">Explain rationale and necessity (250-1000 characters)</p>
+                        <textarea
+                            id="justification"
+                            name="justification"
+                            rows="6"
+                            required
+                            placeholder="Enter justification..."
+                            maxlength="1000"
+                        ></textarea>
+                        <div class="character-count">
+                            <span id="justification-count">0</span> / 1000 characters
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" id="save-draft" class="btn btn-secondary">
+                            Save Draft
+                        </button>
+                        <button type="submit" id="validate-btn" class="btn btn-primary">
+                            Validate
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="results-section" id="results-section" style="display: none;">
+                <h2>Validation Results</h2>
+
+                <div class="results-summary" id="results-summary">
+                    <!-- Results will be populated here -->
+                </div>
+
+                <div class="results-details" id="results-details">
+                    <!-- Detailed results will be populated here -->
+                </div>
+
+                <div class="results-actions">
+                    <button type="button" id="apply-fixes" class="btn btn-primary" style="display: none;">
+                        Apply Suggested Fixes
+                    </button>
+                    <button type="button" id="download-report" class="btn btn-secondary">
+                        Download Report
+                    </button>
+                    <button type="button" id="new-validation" class="btn btn-secondary">
+                        New Validation
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 Blue Ridge - Automated Review and Validation Tool</p>
+            <p class="footer-links">
+                <a href="../docs/user-guide/getting-started.md">User Guide</a> |
+                <a href="../docs/product/FEATURES.md">Features</a> |
+                <a href="../docs/technical/CONTRIBUTING.md">Contributing</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="static/js/app.js"></script>
+</body>
+</html>

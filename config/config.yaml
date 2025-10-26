@@ -1,0 +1,68 @@
+# Blue Ridge Configuration
+
+# Application settings
+app:
+  name: "blue-ridge"
+  version: "0.1.0"
+  description: "Automated review and validation tool"
+
+# Paths
+paths:
+  guides: "./data/guides"
+  input: "./data/input"
+  output: "./data/output"
+  reports: "./reports"
+  templates: "./web/templates"
+
+# Validation settings
+validation:
+  strict_mode: false
+  auto_fix: false
+  max_deviation_score: 10
+  enable_suggestions: true
+
+  # Rules to apply
+  rules:
+    - grammar
+    - style
+    - formatting
+    - compliance
+
+  # Severity levels: error, warning, info
+  severity_threshold: "warning"
+
+# Git integration
+git:
+  auto_commit: false
+  commit_prefix: "[blue-ridge]"
+  author:
+    name: "Blue Ridge Bot"
+    email: "blue-ridge@example.com"
+
+  # Commit message template
+  commit_template: |
+    {prefix} Validated {filename}
+
+    - Deviations found: {deviation_count}
+    - Auto-fixes applied: {fix_count}
+    - Validation score: {score}/100
+
+# Reporting
+reporting:
+  format: "markdown"  # markdown, html, json
+  include_suggestions: true
+  include_diff: true
+  verbose: true
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: "./logs/blue-ridge.log"
+  console: true
+  format: "[%(asctime)s] %(levelname)s - %(message)s"
+
+# Web interface
+web:
+  host: "localhost"
+  port: 8080
+  debug: true

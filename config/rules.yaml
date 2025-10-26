@@ -1,0 +1,77 @@
+# Validation Rules Configuration
+# Define the rules that Blue Ridge uses to validate submissions
+
+grammar:
+  enabled: true
+  severity: "error"
+  checks:
+    - passive_voice
+    - sentence_length
+    - paragraph_length
+    - spelling
+
+  thresholds:
+    max_sentence_length: 25  # words
+    max_paragraph_sentences: 5
+    passive_voice_threshold: 10  # percentage
+
+style:
+  enabled: true
+  severity: "warning"
+  checks:
+    - tone_consistency
+    - word_choice
+    - jargon_usage
+    - readability
+
+  settings:
+    preferred_tone: "professional"
+    avoid_jargon: true
+    readability_grade: 8  # target grade level
+
+formatting:
+  enabled: true
+  severity: "warning"
+  checks:
+    - heading_structure
+    - list_formatting
+    - whitespace
+    - special_characters
+
+  requirements:
+    heading_hierarchy: true
+    consistent_list_markers: true
+    no_trailing_whitespace: true
+
+compliance:
+  enabled: true
+  severity: "error"
+  checks:
+    - required_sections
+    - prohibited_terms
+    - character_limits
+    - metadata_completeness
+
+  required_sections:
+    - "Summary"
+    - "Details"
+    - "Justification"
+
+  prohibited_terms:
+    # Add terms that should trigger warnings/errors
+    - "TBD"
+    - "TODO"
+    - "FIXME"
+
+  character_limits:
+    summary: 500
+    details: 2000
+
+# Custom rules (extensible)
+custom_rules:
+  # Add organization-specific rules here
+  # Example:
+  # - name: "acronym_definition"
+  #   description: "All acronyms must be defined on first use"
+  #   pattern: "\\b[A-Z]{2,}\\b"
+  #   severity: "warning"
