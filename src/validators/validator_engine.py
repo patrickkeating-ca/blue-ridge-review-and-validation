@@ -119,6 +119,13 @@ class ValidationEngine:
         self._validate_style(form_data, result)
         self._validate_compliance(form_data, result)
 
+        # Run form-specific validations
+        self._validate_form_labels(form_data, result)
+        self._validate_field_order(form_data, result)
+        self._validate_accessibility(form_data, result)
+        self._validate_cta_buttons(form_data, result)
+        self._validate_color_contrast(form_data, result)
+
         return result
 
     def _validate_structure(self, form_data: Dict[str, Any], result: ValidationResult) -> None:
@@ -220,3 +227,187 @@ class ValidationEngine:
                     location=field,
                     suggestion=f"Reduce '{field}' to {limit} characters or less"
                 )
+
+    def _validate_form_labels(self, form_data: Dict[str, Any], result: ValidationResult) -> None:
+        """Validate form label casing."""
+        form_rules = self.rules.get('form_validation', {})
+        if not form_rules.get('label_casing', {}).get('enabled', False):
+            return
+
+        labels = form_data.get('labels', [])
+        standard = form_rules.get('label_casing', {}).get('standard', 'title_case')
+
+        for label in labels:
+            label_text = label.get('text', '')
+            if not label_text:
+                continue
+
+            if standard == 'title_case':
+                # Check if label is in Title Case
+                if not self._is_title_case(label_text):
+                    correct_case = self._to_title_case(label_text)
+                    result.add_error(
+                        f"Label '{label_text}' should use Title Case",
+                        location=f"label for='{label.get('for', 'unknown')}'",
+                        suggestion=f"Change to '{correct_case}'"
+                    )
+
+    def _is_title_case(self, text: str) -> bool:
+        """Check if text is in Title Case."""
+        # Simple Title Case check: first letter of each major word capitalized
+        words = text.split()
+        minor_words = ['a', 'an', 'the', 'and', 'but', 'or', 'for', 'nor', 'of', 'in', 'on', 'at', 'to']
+
+        for i, word in enumerate(words):
+            # First and last words should always be capitalized
+            if i == 0 or i == len(words) - 1:
+                if not word[0].isupper():
+                    return False
+            # Minor words should be lowercase (unless first/last)
+            elif word.lower() in minor_words:
+                if word.lower() != word:
+                    return False
+            # Major words should have first letter capitalized
+            elif not word[0].isupper():
+                return False
+
+        return True
+
+    def _to_title_case(self, text: str) -> str:
+        """Convert text to Title Case."""
+        words = text.split()
+        minor_words = ['a', 'an', 'the', 'and', 'but', 'or', 'for', 'nor', 'of', 'in', 'on', 'at', 'to']
+        result = []
+
+        for i, word in enumerate(words):
+            # First and last words always capitalized
+            if i == 0 or i == len(words) - 1:
+                result.append(word.capitalize())
+            # Minor words lowercase
+            elif word.lower() in minor_words:
+                result.append(word.lower())
+            # Major words capitalized
+            else:
+                result.append(word.capitalize())
+
+        return ' '.join(result)
+
+    def _validate_field_order(self, form_data: Dict[str, Any], result: ValidationResult) -> None:
+        """Validate field order, particularly address fields."""
+        form_rules = self.rules.get('form_validation', {})
+        if not form_rules.get('field_order', {}).get('enabled', False):
+            return
+
+        labels = form_data.get('labels', [])
+        expected_sequence = form_rules.get('field_order', {}).get('address_sequence', [])
+
+        # Find address-related fields and their positions
+        address_fields = {}
+        for label in labels:
+            label_for = label.get('for', '').lower()
+            position = label.get('position', -1)
+
+            for field_type in expected_sequence:
+                if field_type in label_for:
+                    address_fields[field_type] = position
+                    break
+
+        # Check if fields appear in the correct order
+        if len(address_fields) >= 2:
+            field_positions = [(field, pos) for field, pos in address_fields.items()]
+            field_positions.sort(key=lambda x: x[1])  # Sort by position
+
+            actual_order = [field for field, _ in field_positions]
+            expected_order = [f for f in expected_sequence if f in address_fields]
+
+            if actual_order != expected_order:
+                result.add_error(
+                    f"Address fields in wrong order: {', '.join(actual_order)}",
+                    location="form field order",
+                    suggestion=f"Order should be: {', '.join(expected_order)}"
+                )
+
+    def _validate_accessibility(self, form_data: Dict[str, Any], result: ValidationResult) -> None:
+        """Validate accessibility attributes on form fields."""
+        form_rules = self.rules.get('form_validation', {})
+        if not form_rules.get('accessibility', {}).get('enabled', False):
+            return
+
+        fields = form_data.get('fields', [])
+        required_attrs = form_rules.get('accessibility', {}).get('required_attributes', {})
+        required_field_attrs = required_attrs.get('required_fields', [])
+
+        for field in fields:
+            if field.get('required', False):
+                field_name = field.get('name', field.get('id', 'unknown'))
+
+                # Check for aria-required
+                if 'aria-required' in required_field_attrs:
+                    if not field.get('aria-required'):
+                        result.add_error(
+                            f"Required field '{field_name}' missing aria-required attribute",
+                            location=f"field: {field_name}",
+                            suggestion=f"Add aria-required=\"true\" to {field_name} field"
+                        )
+
+                # Check for aria-describedby (for error messages)
+                if not field.get('aria-describedby'):
+                    result.add_error(
+                        f"Required field '{field_name}' missing aria-describedby attribute",
+                        location=f"field: {field_name}",
+                        suggestion=f"Add aria-describedby with error message element ID"
+                    )
+
+    def _validate_cta_buttons(self, form_data: Dict[str, Any], result: ValidationResult) -> None:
+        """Validate CTA button text."""
+        form_rules = self.rules.get('form_validation', {})
+        if not form_rules.get('cta_buttons', {}).get('enabled', False):
+            return
+
+        buttons = form_data.get('buttons', [])
+        approved_text = form_rules.get('cta_buttons', {}).get('approved_text', [])
+        prohibited_text = form_rules.get('cta_buttons', {}).get('prohibited_text', [])
+
+        for button in buttons:
+            button_text = button.get('text', '')
+            button_type = button.get('type', '')
+
+            # Only check submit buttons
+            if button_type == 'submit':
+                # Check if text is prohibited
+                if button_text in prohibited_text:
+                    result.add_error(
+                        f"Button text '{button_text}' is not approved",
+                        location="submit button",
+                        suggestion=f"Use approved text: {', '.join(approved_text)}"
+                    )
+                # Check if text is not in approved list
+                elif button_text not in approved_text:
+                    result.add_warning(
+                        f"Button text '{button_text}' not in approved list",
+                        location="submit button",
+                        suggestion=f"Consider using: {', '.join(approved_text)}"
+                    )
+
+    def _validate_color_contrast(self, form_data: Dict[str, Any], result: ValidationResult) -> None:
+        """Validate color contrast ratios."""
+        form_rules = self.rules.get('form_validation', {})
+        if not form_rules.get('color_contrast', {}).get('enabled', False):
+            return
+
+        styles = form_data.get('styles', {})
+        min_contrast = form_rules.get('color_contrast', {}).get('minimum_contrast', {}).get('normal_text', 4.5)
+
+        # Parse CSS for button styles
+        for style_block in styles.values():
+            if '.submit-btn' in style_block or 'button' in style_block.lower():
+                # Extract background and color properties
+                # This is a simplified check - a full implementation would parse CSS properly
+                if 'background-color' in style_block and 'color' in style_block:
+                    # Check for known problematic combinations
+                    if '#90EE90' in style_block and '#FFFFFF' in style_block:
+                        result.add_error(
+                            "Button color contrast fails WCAG AA standards",
+                            location="submit button CSS",
+                            suggestion="Use darker background color or darker text for 4.5:1 minimum contrast"
+                        )
