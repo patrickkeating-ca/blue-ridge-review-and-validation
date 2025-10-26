@@ -3,43 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="document-type" content="proposal">
+    <meta name="document-type" content="account-signup">
     <meta name="version" content="1.0">
-    <title>Sample Project Proposal</title>
+    <title>FinTech Account Signup</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        /* VIOLATION: Poor color contrast - fails WCAG AA (only 2.1:1 ratio) */
+        .submit-btn {
+            background-color: #90EE90;
+            color: #FFFFFF;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+    </style>
 </head>
 <body>
-    <h1>Sample Project Proposal</h1>
+    <h1>Open Your Account Today</h1>
+    <p>Join thousands of users managing their finances smarter.</p>
 
-    <form id="proposal-form">
-        <h2>Summary</h2>
-        <textarea name="summary" id="summary">
-This proposal requests approval for implementing automated testing in our deployment pipeline. The initiative will reduce deployment errors by 80%, decrease deployment time by 50%, and free up 20 hours per week of manual testing effort. Implementation cost is $15,000 with ROI in 4 months.
-        </textarea>
-
-        <h2>Details</h2>
-        <textarea name="details" id="details">
-The current manual testing process creates bottlenecks in our deployment workflow. Each release requires 5 hours of manual regression testing, leading to delays and occasional human errors.
-
-The proposed automated testing solution includes:
-- Unit test automation (coverage target: 80%)
-- Integration test suite
-- Continuous integration pipeline
-- Automated deployment verification
-
-Implementation will occur over 8 weeks with minimal disruption to ongoing operations. The development team has been trained on testing frameworks and CI/CD best practices.
-
-Expected benefits include faster deployment cycles, improved code quality, reduced production incidents, and increased developer productivity.
-        </textarea>
-
-        <h2>Justification</h2>
-        <textarea name="justification" id="justification">
-Manual testing is unsustainable as our product complexity grows. Recent incidents caused by missed test cases have cost approximately $50,000 in customer impact. Automated testing provides consistent validation and enables rapid deployment of critical fixes. The 4-month ROI is based on reduced incident costs and saved labor hours. Industry benchmarks show 80% error reduction with automated testing.
-        </textarea>
-
-        <div class="metadata">
-            <input type="text" name="author" value="John Smith" />
-            <input type="date" name="submission-date" value="2024-01-15" />
+    <form id="signup-form">
+        <!-- VIOLATION: Inconsistent casing - should be "First Name" (Title Case) -->
+        <div class="form-group">
+            <label for="first-name">first name</label>
+            <input type="text" id="first-name" name="first-name">
         </div>
+
+        <!-- VIOLATION: Inconsistent casing - should be "Last Name" (Title Case) -->
+        <div class="form-group">
+            <label for="last-name">Last name</label>
+            <input type="text" id="last-name" name="last-name">
+        </div>
+
+        <!-- VIOLATION: Missing error state and aria-required on required field -->
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email">
+        </div>
+
+        <!-- VIOLATION: Inconsistent casing - should be "Date Of Birth" (Title Case) -->
+        <div class="form-group">
+            <label for="dob">Date of birth</label>
+            <input type="date" id="dob" name="dob">
+        </div>
+
+        <div class="form-group">
+            <label for="address">Street Address</label>
+            <input type="text" id="address" name="address">
+        </div>
+
+        <!-- VIOLATION: Inconsistent casing - should be "City" (already correct) -->
+        <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" name="city">
+        </div>
+
+        <!-- VIOLATION: Wrong order - zip code should come AFTER state -->
+        <div class="form-group">
+            <label for="zip">Zip Code</label>
+            <input type="text" id="zip" name="zip" maxlength="5">
+        </div>
+
+        <div class="form-group">
+            <label for="state">State</label>
+            <select id="state" name="state">
+                <option value="">Select a state</option>
+                <option value="AL">Alabama</option>
+                <option value="AK">Alaska</option>
+                <option value="AZ">Arizona</option>
+                <option value="CA">California</option>
+                <option value="NY">New York</option>
+                <option value="TX">Texas</option>
+            </select>
+        </div>
+
+        <!-- VIOLATION: Inconsistent casing - should be "Account Type" (Title Case) -->
+        <div class="form-group">
+            <label for="account-type">account type</label>
+            <select id="account-type" name="account-type">
+                <option value="">Select account type</option>
+                <option value="checking">Checking</option>
+                <option value="savings">Savings</option>
+                <option value="investment">Investment</option>
+            </select>
+        </div>
+
+        <!-- VIOLATION: Wrong CTA text - should be "Submit" not "Let's go" -->
+        <button type="submit" class="submit-btn">Let's go</button>
     </form>
 </body>
 </html>
