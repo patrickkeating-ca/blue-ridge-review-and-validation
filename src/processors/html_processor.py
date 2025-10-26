@@ -43,6 +43,9 @@ class HTMLFormProcessor:
         self.form_data = {
             'metadata': self._extract_metadata(),
             'fields': self._extract_fields(),
+            'labels': self._extract_labels(),
+            'buttons': self._extract_buttons(),
+            'styles': self._extract_styles(),
             'content': self._extract_content(),
             'structure': self._analyze_structure()
         }
@@ -81,7 +84,9 @@ class HTMLFormProcessor:
                         'name': input_elem.get('name', ''),
                         'id': input_elem.get('id', ''),
                         'value': input_elem.get('value', ''),
-                        'required': input_elem.has_attr('required')
+                        'required': input_elem.has_attr('required'),
+                        'aria-required': input_elem.get('aria-required', ''),
+                        'aria-describedby': input_elem.get('aria-describedby', '')
                     })
 
             # Textareas
@@ -102,10 +107,83 @@ class HTMLFormProcessor:
                     'name': select.get('name', ''),
                     'id': select.get('id', ''),
                     'value': selected_option.get('value', '') if selected_option else '',
-                    'required': select.has_attr('required')
+                    'required': select.has_attr('required'),
+                    'aria-required': select.get('aria-required', ''),
+                    'aria-describedby': select.get('aria-describedby', '')
+                })
+
+            # Date inputs
+            for date_input in form.find_all('input', type='date'):
+                fields.append({
+                    'type': 'date',
+                    'name': date_input.get('name', ''),
+                    'id': date_input.get('id', ''),
+                    'value': date_input.get('value', ''),
+                    'required': date_input.has_attr('required'),
+                    'aria-required': date_input.get('aria-required', ''),
+                    'aria-describedby': date_input.get('aria-describedby', '')
                 })
 
         return fields
+
+    def _extract_labels(self) -> List[Dict[str, Any]]:
+        """Extract form labels and their associated fields."""
+        labels = []
+
+        for form in self.soup.find_all('form'):
+            for label in form.find_all('label'):
+                label_text = label.get_text(strip=True)
+                label_for = label.get('for', '')
+
+                labels.append({
+                    'text': label_text,
+                    'for': label_for,
+                    'position': self._get_element_position(label)
+                })
+
+        return labels
+
+    def _extract_buttons(self) -> List[Dict[str, Any]]:
+        """Extract button elements with their properties."""
+        buttons = []
+
+        for button in self.soup.find_all('button'):
+            button_text = button.get_text(strip=True)
+            button_type = button.get('type', 'button')
+            button_class = button.get('class', [])
+
+            # Extract inline styles
+            button_style = button.get('style', '')
+
+            buttons.append({
+                'text': button_text,
+                'type': button_type,
+                'class': button_class if isinstance(button_class, list) else [button_class],
+                'inline_style': button_style
+            })
+
+        return buttons
+
+    def _extract_styles(self) -> Dict[str, Any]:
+        """Extract CSS styles from style tags."""
+        styles = {}
+
+        # Extract inline styles from <style> tags
+        style_tags = self.soup.find_all('style')
+        for i, style_tag in enumerate(style_tags):
+            style_content = style_tag.string
+            if style_content:
+                styles[f'style_block_{i}'] = style_content.strip()
+
+        return styles
+
+    def _get_element_position(self, element) -> int:
+        """Get the position of an element in the document."""
+        all_elements = self.soup.find_all()
+        try:
+            return all_elements.index(element)
+        except ValueError:
+            return -1
 
     def _extract_content(self) -> Dict[str, str]:
         """Extract text content from various sections."""
