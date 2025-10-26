@@ -82,8 +82,8 @@ def main():
         processor = HTMLFormProcessor(args.input)
         form_data = processor.extract()
 
-        # Load guide if specified
-        guide_path = args.guide or config.get("paths", {}).get("guides")
+        # Load guide if specified, otherwise use default from config
+        guide_path = args.guide or config.get("paths", {}).get("default_guide")
 
         # Run validation
         logger.info("Running validation engine")

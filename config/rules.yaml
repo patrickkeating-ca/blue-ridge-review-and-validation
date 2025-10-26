@@ -52,10 +52,9 @@ compliance:
     - character_limits
     - metadata_completeness
 
-  required_sections:
-    - "Summary"
-    - "Details"
-    - "Justification"
+  # Note: required_sections disabled for HTML form validation
+  # Forms have different structure requirements (fields, labels, etc.)
+  required_sections: []
 
   prohibited_terms:
     # Add terms that should trigger warnings/errors
@@ -63,9 +62,7 @@ compliance:
     - "TODO"
     - "FIXME"
 
-  character_limits:
-    summary: 500
-    details: 2000
+  character_limits: {}
 
 # Custom rules (extensible)
 custom_rules:

@@ -9,6 +9,7 @@ app:
 # Paths
 paths:
   guides: "./data/guides"
+  default_guide: "./data/guides/form-standards.md"
   input: "./data/input"
   output: "./data/output"
   reports: "./reports"
