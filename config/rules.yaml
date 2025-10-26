@@ -64,6 +64,57 @@ compliance:
 
   character_limits: {}
 
+# HTML Form-specific rules
+form_validation:
+  enabled: true
+  severity: "error"
+
+  label_casing:
+    enabled: true
+    standard: "title_case"  # title_case, sentence_case, lowercase, uppercase
+    severity: "error"
+
+  field_order:
+    enabled: true
+    severity: "error"
+    address_sequence:
+      - "address"
+      - "city"
+      - "state"
+      - "zip"
+
+  accessibility:
+    enabled: true
+    severity: "error"
+    required_attributes:
+      required_fields:
+        - "aria-required"
+        - "required"
+      error_handling:
+        - "aria-describedby"  # for error messages
+
+  cta_buttons:
+    enabled: true
+    severity: "error"
+    approved_text:
+      - "Submit"
+      - "Create Account"
+      - "Sign Up"
+      - "Register"
+    prohibited_text:
+      - "Let's go"
+      - "Go"
+      - "Click here"
+      - "OK"
+
+  color_contrast:
+    enabled: true
+    severity: "error"
+    wcag_level: "AA"  # AA or AAA
+    minimum_contrast:
+      normal_text: 4.5
+      large_text: 3.0
+
 # Custom rules (extensible)
 custom_rules:
   # Add organization-specific rules here
